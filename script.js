@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const taskInput = document.getElementById('taskInput');
-    const addButton = document.getElementById('addButton');
-    const taskList = document.getElementById('taskList');
+    const taskInput = document.getElementById('task-input');
+    const addButton = document.getElementById('add-task-btn');
+    const taskList = document.getElementById('task-list');
 
     function loadTasks() {
         const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const removeButton = document.createElement('button');
         removeButton.textContent = 'Remove';
-        removeButton.className = 'remove-btn';
+        removeButton.classList.add('remove-btn');
         removeButton.onclick = function () {
             taskList.removeChild(li);
             removeFromLocalStorage(taskText);
