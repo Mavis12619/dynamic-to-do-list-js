@@ -1,56 +1,60 @@
-// Wait for the DOM to fully load before running the script
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
+    const taskInput = document.getElementById('taskInput');
+    const addButton = document.getElementById('addButton');
+    const taskList = document.getElementById('taskList');
 
-    // Step 2: Select DOM elements
-    const addButton = document.getElementById('add-task-btn');
-    const taskInput = document.getElementById('task-input');
-    const taskList = document.getElementById('task-list');
+    function loadTasks() {
+        const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        storedTasks.forEach(taskText => {
+            createTaskElement(taskText);
+        });
+    }
 
-    // Step 3: Define the addTask function
+    loadTasks();
+
     function addTask() {
-        // Get the task text and trim whitespace
         const taskText = taskInput.value.trim();
-
-        // Check if the input is empty
         if (taskText === '') {
             alert('Please enter a task.');
             return;
         }
 
-        // Step 4: Create new list item (li) for the task
-        const li = document.createElement('li');
-        li.textContent = taskText;
+        createTaskElement(taskText);
 
-        // Create the remove button
-        const removeButton = document.createElement('button');
-        removeButton.textContent = 'Remove';
-        removeButton.className = 'remove-btn';
+        const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        storedTasks.push(taskText);
+        localStorage.setItem('tasks', JSON.stringify(storedTasks));
 
-        // Add click event to remove the task
-        removeButton.onclick = function () {
-            taskList.removeChild(li);
-        };
-
-        // Append the button to the list item
-        li.appendChild(removeButton);
-
-        // Append the list item to the task list
-        taskList.appendChild(li);
-
-        // Clear the input field after adding the task
         taskInput.value = '';
     }
 
-    // Step 5: Attach event listeners
-    addButton.addEventListener('click', addTask);  // Add task when button is clicked
+    function createTaskElement(taskText) {
+        const li = document.createElement('li');
+        li.textContent = taskText;
 
-    // Allow pressing Enter to add a task
+        const removeButton = document.createElement('button');
+        removeButton.textContent = 'Remove';
+        removeButton.className = 'remove-btn';
+        removeButton.onclick = function () {
+            taskList.removeChild(li);
+            removeFromLocalStorage(taskText);
+        };
+
+        li.appendChild(removeButton);
+        taskList.appendChild(li);
+    }
+
+    function removeFromLocalStorage(taskText) {
+        const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        const updatedTasks = storedTasks.filter(task => task !== taskText);
+        localStorage.setItem('tasks', JSON.stringify(updatedTasks));
+    }
+
+    addButton.addEventListener('click', addTask);
+
     taskInput.addEventListener('keypress', function (event) {
         if (event.key === 'Enter') {
             addTask();
         }
     });
-
-    // (Optional) You can call addTask() here if you want to pre-load sample tasks
-    // addTask();
 });
